@@ -280,12 +280,13 @@ public class FluentWindow : System.Windows.Window
     /// </summary>
     protected virtual void OnExtendsContentIntoTitleBarChanged(bool oldValue, bool newValue)
     {
-        // AllowsTransparency = true;
         SetCurrentValue(WindowStyleProperty, WindowStyle.SingleBorderWindow);
 
-        // WindowStyleProperty.OverrideMetadata(typeof(FluentWindow), new FrameworkPropertyMetadata(WindowStyle.SingleBorderWindow));
-        // AllowsTransparencyProperty.OverrideMetadata(typeof(FluentWindow), new FrameworkPropertyMetadata(false));
-        _ = UnsafeNativeMethods.RemoveWindowTitlebarContents(this);
+        // OnSourceInitialized applies the initial native style. Apply later changes directly to the existing handle.
+        if (InteropHelper.Handle != IntPtr.Zero)
+        {
+            _ = UnsafeNativeMethods.RemoveWindowTitlebarContents(InteropHelper.Handle);
+        }
     }
 
     /// <summary>
