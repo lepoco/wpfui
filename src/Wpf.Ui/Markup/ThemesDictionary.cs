@@ -18,7 +18,7 @@ namespace Wpf.Ui.Markup;
 ///     &lt;Application.Resources&gt;
 ///         &lt;ResourceDictionary&gt;
 ///             &lt;ResourceDictionary.MergedDictionaries&gt;
-///                 &lt;ui:ThemesDictionary Theme = "Dark" /&gt;
+///                 &lt;ui:ThemeDictionary Theme="Dark" /&gt;
 ///             &lt;/ResourceDictionary.MergedDictionaries&gt;
 ///         &lt;/ResourceDictionary&gt;
 ///     &lt;/Application.Resources&gt;
@@ -38,12 +38,22 @@ public class ThemesDictionary : ResourceDictionary
         set => SetSourceBasedOnSelectedTheme(value);
     }
 
+    /// <summary>
+    /// Loads the default light theme.
+    /// </summary>
     public ThemesDictionary()
+        : this(ApplicationTheme.Light) { }
+
+    /// <summary>
+    /// Loads the selected theme directly.
+    /// </summary>
+    /// <param name="theme">The theme to load.</param>
+    public ThemesDictionary(ApplicationTheme theme)
     {
-        SetSourceBasedOnSelectedTheme(ApplicationTheme.Light);
+        SetSourceBasedOnSelectedTheme(theme);
     }
 
-    private void SetSourceBasedOnSelectedTheme(ApplicationTheme? selectedApplicationTheme)
+    private void SetSourceBasedOnSelectedTheme(ApplicationTheme selectedApplicationTheme)
     {
         var themeName = selectedApplicationTheme switch
         {
