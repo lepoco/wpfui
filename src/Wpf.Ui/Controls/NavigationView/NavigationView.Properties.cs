@@ -539,9 +539,15 @@ public partial class NavigationView
         }
     }
 
+    private bool _isReplacingMenuItems;
+
     private void OnMenuItems_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        UpdateAutoSuggestBoxSuggestions();
+        if (!_isReplacingMenuItems)
+        {
+            UpdateAutoSuggestBoxSuggestions();
+        }
+
         if (e.NewItems is null)
         {
             return;
@@ -558,19 +564,7 @@ public partial class NavigationView
             return;
         }
 
-        navigationView.MenuItems.Clear();
-
-        if (e.NewValue is IEnumerable newItemsSource and not string)
-        {
-            foreach (var item in newItemsSource)
-            {
-                _ = navigationView.MenuItems.Add(item);
-            }
-        }
-        else if (e.NewValue != null)
-        {
-            _ = navigationView.MenuItems.Add(e.NewValue);
-        }
+        navigationView.ReplaceMenuItems(navigationView.MenuItems, e.NewValue);
 
         if (e.NewValue is INotifyCollectionChanged oc)
         {
@@ -601,24 +595,43 @@ public partial class NavigationView
             return;
         }
 
-        navigationView.FooterMenuItems.Clear();
-
-        if (e.NewValue is IEnumerable newItemsSource and not string)
-        {
-            foreach (var item in newItemsSource)
-            {
-                _ = navigationView.FooterMenuItems.Add(item);
-            }
-        }
-        else if (e.NewValue != null)
-        {
-            _ = navigationView.FooterMenuItems.Add(e.NewValue);
-        }
+        navigationView.ReplaceMenuItems(navigationView.FooterMenuItems, e.NewValue);
 
         if (e.NewValue is INotifyCollectionChanged oc)
         {
             oc.CollectionChanged += (s, e) =>
                 navigationView.OnMenuItemsSource_CollectionChanged(oc, navigationView.FooterMenuItems, e);
+        }
+    }
+
+    private void ReplaceMenuItems(IList menuItems, object? source)
+    {
+        // Keep item registration current while batching the search suggestion refresh.
+        bool wasReplacingMenuItems = _isReplacingMenuItems;
+        _isReplacingMenuItems = true;
+
+        try
+        {
+            menuItems.Clear();
+            if (source is IEnumerable items and not string)
+            {
+                foreach (var item in items)
+                {
+                    _ = menuItems.Add(item);
+                }
+            }
+            else if (source is not null)
+            {
+                _ = menuItems.Add(source);
+            }
+        }
+        finally
+        {
+            _isReplacingMenuItems = wasReplacingMenuItems;
+            if (!_isReplacingMenuItems)
+            {
+                UpdateAutoSuggestBoxSuggestions();
+            }
         }
     }
 

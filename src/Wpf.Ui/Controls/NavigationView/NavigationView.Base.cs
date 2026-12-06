@@ -100,10 +100,7 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
 
         NavigationStack.CollectionChanged += NavigationStackOnCollectionChanged;
 
-        InvalidateArrange();
-        InvalidateVisual();
-        UpdateLayout();
-
+        // Menu metadata is independent of layout, so template layout can run in WPF's normal layout pass.
         UpdateAutoSuggestBoxSuggestions();
 
         AddItemsToDictionaries();
