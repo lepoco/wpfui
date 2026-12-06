@@ -64,4 +64,23 @@ public sealed class TitleBarTests : UiTest
                 "because the main window should be maximized after clicking the maximize button"
             );
     }
+
+    [Fact]
+    public async Task MaximizeButton_ShouldRestoreTheWindow_OnSecondClick()
+    {
+        Window? window = MainWindow;
+        Assert.NotNull(window);
+
+        var maximizeButton = FindFirst("TitleBarMaximizeButton");
+        Assert.NotNull(maximizeButton);
+        maximizeButton.AsButton().Invoke();
+        await Wait(1);
+        Assert.Equal(WindowVisualState.Maximized, window.Patterns.Window.Pattern.WindowVisualState.Value);
+
+        var restoreButton = FindFirst("TitleBarMaximizeButton");
+        Assert.NotNull(restoreButton);
+        restoreButton.AsButton().Invoke();
+        await Wait(1);
+        Assert.Equal(WindowVisualState.Normal, window.Patterns.Window.Pattern.WindowVisualState.Value);
+    }
 }
