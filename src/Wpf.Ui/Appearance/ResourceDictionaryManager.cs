@@ -92,7 +92,7 @@ internal class ResourceDictionaryManager
     /// </summary>
     /// <param name="resourceLookup">Any part of the resource name.</param>
     /// <param name="newResourceUri">A valid <see cref="Uri"/> for the replaced resource.</param>
-    /// <returns><see langword="true"/> if the dictionary <see cref="Uri"/> was updated. <see langword="false"/> otherwise.</returns>
+    /// <returns><see langword="true"/> if a matching dictionary already uses the URI or was replaced. <see langword="false"/> otherwise.</returns>
     public bool UpdateDictionary(string resourceLookup, Uri? newResourceUri)
     {
         Collection<ResourceDictionary> applicationDictionaries = UiApplication
@@ -118,7 +118,11 @@ internal class ResourceDictionaryManager
                     && sourceUri.Contains(resourceLookup, StringComparison.OrdinalIgnoreCase)
                 )
                 {
-                    applicationDictionaries[i] = new() { Source = newResourceUri };
+                    // Reuse the loaded resources while still reporting a successful theme application.
+                    if (applicationDictionaries[i].Source != newResourceUri)
+                    {
+                        applicationDictionaries[i] = new() { Source = newResourceUri };
+                    }
 
                     return true;
                 }
@@ -141,7 +145,11 @@ internal class ResourceDictionaryManager
                     continue;
                 }
 
-                applicationDictionaries[i].MergedDictionaries[j] = new() { Source = newResourceUri };
+                // Reuse matching dictionaries in nested merges as well.
+                if (applicationDictionaries[i].MergedDictionaries[j].Source != newResourceUri)
+                {
+                    applicationDictionaries[i].MergedDictionaries[j] = new() { Source = newResourceUri };
+                }
 
                 return true;
             }
