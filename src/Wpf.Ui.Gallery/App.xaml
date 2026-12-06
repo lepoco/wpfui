@@ -13,7 +13,7 @@
         <ResourceDictionary>
 
             <ResourceDictionary.MergedDictionaries>
-                <ui:ThemesDictionary Theme="Light" />
+                <ui:ThemeDictionary Theme="Light" />
                 <ui:ControlsDictionary />
 
                 <syntax:SyntaxHighlightDictionary />

@@ -14,4 +14,11 @@ public sealed class WindowTests() : UiTest
 
         title.Should().Be("WPF UI Gallery", "because the main window title should match the predefined one");
     }
+
+    [Fact]
+    public async Task Dashboard_ShouldBeVisible_OnStartup()
+    {
+        await Wait(1);
+        Assert.NotNull(FindFirst(c => c.ByText("Fluent UI")));
+    }
 }
