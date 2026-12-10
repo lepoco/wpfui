@@ -191,7 +191,7 @@ public partial class PasswordBox : TextBox
 
         if (IsPasswordRevealed)
         {
-            HandleRevealedModeUpdate();
+            HandleRevealedModeUpdate(textChanges);
             return;
         }
 
@@ -201,16 +201,28 @@ public partial class PasswordBox : TextBox
     /// <summary>
     /// Handles updates when password is in revealed mode.
     /// </summary>
-    private void HandleRevealedModeUpdate()
+    /// <param name="textChanges">The text changes.</param>
+    private void HandleRevealedModeUpdate(ICollection<TextChange> textChanges)
     {
-        if (Password == Text)
+        string newPassword = Password ?? string.Empty;
+
+        if (newPassword == Text)
         {
             return;
         }
 
         UpdateWithLock(() =>
         {
-            SetCurrentValue(PasswordProperty, Text);
+            if (textChanges.Count > 0)
+            {
+                SetCurrentValue(PasswordProperty, Text);
+            }
+            else
+            {
+                SetCurrentValue(TextProperty, newPassword);
+                CaretIndex = Text.Length;
+            }
+
             RaisePasswordChangedEvent();
         });
     }
