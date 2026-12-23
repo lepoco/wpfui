@@ -60,9 +60,6 @@ public class EffectThicknessDecorator : Decorator
     }
 
     /// <inheritdoc />
-    protected override int VisualChildrenCount => 1;
-
-    /// <inheritdoc />
     protected override void OnVisualParentChanged(DependencyObject oldParent)
     {
         base.OnVisualParentChanged(oldParent);
@@ -71,13 +68,6 @@ public class EffectThicknessDecorator : Decorator
         {
             SetPopupContainer();
         }
-    }
-
-    /// <inheritdoc />
-    protected override Visual GetVisualChild(int index)
-    {
-        // Only 1 child...
-        return Child;
     }
 
     /// <inheritdoc />
