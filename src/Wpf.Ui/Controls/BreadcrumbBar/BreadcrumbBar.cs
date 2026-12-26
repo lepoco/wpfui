@@ -181,7 +181,10 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl
         }
 
         var item = ItemContainerGenerator.Items[^offsetFromEnd];
-        var container = (BreadcrumbBarItem)ItemContainerGenerator.ContainerFromItem(item);
+        if (ItemContainerGenerator.ContainerFromItem(item) is not BreadcrumbBarItem container)
+        {
+            return;
+        }
 
         action.Invoke(container);
     }
