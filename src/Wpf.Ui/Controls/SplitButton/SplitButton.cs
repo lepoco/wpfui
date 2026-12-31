@@ -196,7 +196,17 @@ public class SplitButton : Button
 
         _contextMenu.SetCurrentValue(MinWidthProperty, ActualWidth);
         _contextMenu.SetCurrentValue(ContextMenu.PlacementTargetProperty, this);
-        _contextMenu.SetCurrentValue(ContextMenu.PlacementProperty, PlacementMode.Bottom);
+
+        // Keep a placement set by the user
+        if (
+            DependencyPropertyHelper
+                .GetValueSource(_contextMenu, ContextMenu.PlacementProperty)
+                .BaseValueSource == BaseValueSource.Default
+        )
+        {
+            _contextMenu.SetCurrentValue(ContextMenu.PlacementProperty, PlacementMode.Bottom);
+        }
+
         _contextMenu.SetCurrentValue(ContextMenu.IsOpenProperty, true);
     }
 }

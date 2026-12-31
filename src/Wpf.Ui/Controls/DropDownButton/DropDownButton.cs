@@ -102,10 +102,20 @@ public class DropDownButton : Button
 
         _contextMenu.SetCurrentValue(MinWidthProperty, ActualWidth);
         _contextMenu.SetCurrentValue(ContextMenu.PlacementTargetProperty, this);
-        _contextMenu.SetCurrentValue(
-            ContextMenu.PlacementProperty,
-            System.Windows.Controls.Primitives.PlacementMode.Bottom
-        );
+
+        // Keep a placement set by the user
+        if (
+            DependencyPropertyHelper
+                .GetValueSource(_contextMenu, ContextMenu.PlacementProperty)
+                .BaseValueSource == BaseValueSource.Default
+        )
+        {
+            _contextMenu.SetCurrentValue(
+                ContextMenu.PlacementProperty,
+                System.Windows.Controls.Primitives.PlacementMode.Bottom
+            );
+        }
+
         _contextMenu.SetCurrentValue(ContextMenu.IsOpenProperty, true);
     }
 }
