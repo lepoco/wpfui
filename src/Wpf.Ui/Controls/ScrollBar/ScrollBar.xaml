@@ -11,8 +11,11 @@
     xmlns:controls="clr-namespace:Wpf.Ui.Controls"
     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Wpf.Ui;component/Controls/ScrollBar/ScrollBarResources.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <Duration x:Key="ScrollAnimationDuration">0:0:0.16</Duration>
-    <Duration x:Key="ButtonHoverAnimationDuration">0:0:0.16</Duration>
 
     <sys:Double x:Key="LineButtonHeight">12</sys:Double>
     <sys:Double x:Key="LineButtonWidth">12</sys:Double>
@@ -21,61 +24,11 @@
         <Setter Property="Foreground" Value="{DynamicResource ScrollBarButtonArrowForeground}" />
         <Setter Property="Width" Value="{StaticResource LineButtonWidth}" />
         <Setter Property="Height" Value="{StaticResource LineButtonHeight}" />
-        <Setter Property="FontSize" Value="11" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Focusable" Value="False" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="{x:Type RepeatButton}">
-                    <Border
-                        x:Name="Border"
-                        Width="{TemplateBinding Width}"
-                        Height="{TemplateBinding Height}"
-                        Margin="{TemplateBinding Margin}"
-                        Background="{DynamicResource ScrollBarButtonBackground}"
-                        CornerRadius="6">
-                        <controls:SymbolIcon
-                            Margin="0,0,0,0"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Filled="True"
-                            FontSize="{TemplateBinding FontSize}"
-                            Foreground="{TemplateBinding Foreground}"
-                            Symbol="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay, TargetNullValue={x:Static controls:SymbolRegular.Empty}}" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="Border"
-                                            Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Opacity)"
-                                            From="0.0"
-                                            To="1.0"
-                                            Duration="{StaticResource ButtonHoverAnimationDuration}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetName="Border"
-                                            Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Opacity)"
-                                            From="1.0"
-                                            To="0.0"
-                                            Duration="{StaticResource ButtonHoverAnimationDuration}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Template" Value="{StaticResource ScrollBarLineButtonTemplate}" />
     </Style>
 
     <Style x:Key="UiScrollBarPageButton" TargetType="{x:Type RepeatButton}">
@@ -105,7 +58,7 @@
                     <Border
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="1"
+                        BorderThickness="{StaticResource ScrollBarThumbInset}"
                         CornerRadius="{TemplateBinding Border.CornerRadius}" />
                 </ControlTemplate>
             </Setter.Value>
@@ -138,16 +91,15 @@
             <Track
                 x:Name="PART_Track"
                 Grid.Row="1"
-                Width="6"
+                Width="{StaticResource ScrollBarExpandedSize}"
                 IsDirectionReversed="True">
                 <Track.DecreaseRepeatButton>
                     <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource UiScrollBarPageButton}" />
                 </Track.DecreaseRepeatButton>
                 <Track.Thumb>
-                    <!--
-                        TODO: Need to add a custom Thumb with a corner radius that will increase when OnMouseOver is triggered.
-                    -->
                     <Thumb
+                        x:Name="PART_Thumb"
+                        Width="6"
                         Margin="0"
                         Padding="0"
                         Style="{StaticResource UiScrollBarThumb}" />
@@ -171,10 +123,10 @@
                     <BeginStoryboard>
                         <Storyboard>
                             <DoubleAnimation
-                                Storyboard.TargetName="PART_Track"
+                                Storyboard.TargetName="PART_Thumb"
                                 Storyboard.TargetProperty="Width"
                                 From="6"
-                                To="8"
+                                To="{StaticResource ScrollBarExpandedSize}"
                                 Duration="{StaticResource ScrollAnimationDuration}" />
                             <DoubleAnimation
                                 Storyboard.TargetName="PART_Border"
@@ -201,9 +153,9 @@
                     <BeginStoryboard>
                         <Storyboard>
                             <DoubleAnimation
-                                Storyboard.TargetName="PART_Track"
+                                Storyboard.TargetName="PART_Thumb"
                                 Storyboard.TargetProperty="Width"
-                                From="8"
+                                From="{StaticResource ScrollBarExpandedSize}"
                                 To="6"
                                 Duration="{StaticResource ScrollAnimationDuration}" />
                             <DoubleAnimation
@@ -258,7 +210,7 @@
             <Track
                 x:Name="PART_Track"
                 Grid.Column="1"
-                Height="6"
+                Height="{StaticResource ScrollBarExpandedSize}"
                 VerticalAlignment="Center"
                 IsDirectionReversed="False">
                 <Track.DecreaseRepeatButton>
@@ -266,6 +218,8 @@
                 </Track.DecreaseRepeatButton>
                 <Track.Thumb>
                     <Thumb
+                        x:Name="PART_Thumb"
+                        Height="6"
                         Margin="0"
                         Padding="0"
                         Style="{StaticResource UiScrollBarThumb}" />
@@ -284,19 +238,15 @@
                 Style="{StaticResource UiScrollBarLineButton}" />
         </Grid>
         <ControlTemplate.Triggers>
-            <Trigger Property="FlowDirection" Value="RightToLeft">
-                <Setter TargetName="PART_ButtonScrollLeft" Property="Content" Value="{x:Static controls:SymbolRegular.CaretRight24}" />
-                <Setter TargetName="PART_ButtonScrollRight" Property="Content" Value="{x:Static controls:SymbolRegular.CaretLeft24}" />
-            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
                 <Trigger.EnterActions>
                     <BeginStoryboard>
                         <Storyboard>
                             <DoubleAnimation
-                                Storyboard.TargetName="PART_Track"
+                                Storyboard.TargetName="PART_Thumb"
                                 Storyboard.TargetProperty="Height"
                                 From="6"
-                                To="8"
+                                To="{StaticResource ScrollBarExpandedSize}"
                                 Duration="{StaticResource ScrollAnimationDuration}" />
                             <DoubleAnimation
                                 Storyboard.TargetName="PART_Border"
@@ -323,9 +273,9 @@
                     <BeginStoryboard>
                         <Storyboard>
                             <DoubleAnimation
-                                Storyboard.TargetName="PART_Track"
+                                Storyboard.TargetName="PART_Thumb"
                                 Storyboard.TargetProperty="Height"
-                                From="8"
+                                From="{StaticResource ScrollBarExpandedSize}"
                                 To="6"
                                 Duration="{StaticResource ScrollAnimationDuration}" />
                             <DoubleAnimation
@@ -354,6 +304,7 @@
     </ControlTemplate>
 
     <Style x:Key="UiScrollBar" TargetType="{x:Type ScrollBar}">
+        <Setter Property="UseLayoutRounding" Value="True" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="Padding" Value="0" />
