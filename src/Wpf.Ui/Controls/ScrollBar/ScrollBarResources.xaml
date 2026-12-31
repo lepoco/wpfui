@@ -1,0 +1,89 @@
+<!--
+    This Source Code Form is subject to the terms of the MIT License.
+    If a copy of the MIT was not distributed with this file, You can obtain one at https://opensource.org/licenses/MIT.
+    Copyright (C) Leszek Pomianowski and WPF UI Contributors.
+    All Rights Reserved.
+-->
+
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Wpf.Ui.Controls"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Use identical cross-axis bounds and insets for the arrow and expanded thumb. -->
+    <sys:Double x:Key="ScrollBarExpandedSize">8</sys:Double>
+    <Thickness x:Key="ScrollBarThumbInset">1</Thickness>
+    <Duration x:Key="ButtonHoverAnimationDuration">0:0:0.16</Duration>
+
+    <ControlTemplate x:Key="ScrollBarLineButtonTemplate" TargetType="{x:Type RepeatButton}">
+        <Border
+            x:Name="Border"
+            Background="{DynamicResource ScrollBarButtonBackground}"
+            CornerRadius="6">
+            <!-- Paths mirror with the buttons in RTL layouts. -->
+            <Border
+                x:Name="Arrow"
+                Width="{StaticResource ScrollBarExpandedSize}"
+                Height="{StaticResource ScrollBarExpandedSize}"
+                BorderThickness="{StaticResource ScrollBarThumbInset}"
+                RenderTransformOrigin="0.5,0.5">
+                <Path
+                    Height="4"
+                    VerticalAlignment="Center"
+                    Data="M 0.5,4 Q -0.4,4 0.2,3.3 L 2.6,0.2 Q 3,-0.2 3.4,0.2 L 5.8,3.3 Q 6.4,4 5.5,4 Z"
+                    Fill="{TemplateBinding Foreground}"
+                    Stretch="Fill" />
+            </Border>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="Content" Value="{x:Static controls:SymbolRegular.CaretDown24}">
+                <Setter TargetName="Arrow" Property="RenderTransform">
+                    <Setter.Value>
+                        <RotateTransform Angle="180" />
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="Content" Value="{x:Static controls:SymbolRegular.CaretLeft24}">
+                <Setter TargetName="Arrow" Property="RenderTransform">
+                    <Setter.Value>
+                        <RotateTransform Angle="-90" />
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="Content" Value="{x:Static controls:SymbolRegular.CaretRight24}">
+                <Setter TargetName="Arrow" Property="RenderTransform">
+                    <Setter.Value>
+                        <RotateTransform Angle="90" />
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation
+                                Storyboard.TargetName="Border"
+                                Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Opacity)"
+                                From="0"
+                                To="1"
+                                Duration="{StaticResource ButtonHoverAnimationDuration}" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation
+                                Storyboard.TargetName="Border"
+                                Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Opacity)"
+                                From="1"
+                                To="0"
+                                Duration="{StaticResource ButtonHoverAnimationDuration}" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+</ResourceDictionary>
